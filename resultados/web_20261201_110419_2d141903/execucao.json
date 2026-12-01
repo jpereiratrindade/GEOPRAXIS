@@ -1,0 +1,29 @@
+{
+  "id": "web_20261201_110419_2d141903",
+  "status": "concluido",
+  "stage": "concluido",
+  "source": {
+    "path": "/run/media/jpereiratrindade/labeco10T/dev/python/telado-terraplenagem/dados/telado_recorte.tif",
+    "name": "telado_recorte.tif",
+    "crs": "EPSG:32721",
+    "width": 6459,
+    "height": 6236,
+    "resolution": [
+      0.02000000000000793,
+      0.019999999999958183
+    ],
+    "bytes": 161188858
+  },
+  "parameters": {
+    "cell": 0.2,
+    "gap": 2.0,
+    "blade": 0.8,
+    "angle_step": 5.0,
+    "sizes": [
+      "18x18",
+      "15x22"
+    ]
+  },
+  "started_at": "2026-12-01T14:04:19.370224+00:00",
+  "finished_at": "2026-12-01T14:04:29.610784+00:00"
+}

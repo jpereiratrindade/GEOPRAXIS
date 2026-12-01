@@ -1,0 +1,21 @@
+{
+  "crs": "EPSG:32721",
+  "resolucao_original_m": [
+    0.02000000000000793,
+    0.019999999999958183
+  ],
+  "dimensoes_originais": [
+    6236,
+    6459
+  ],
+  "area_valida_original_m2": 7872.301599986662,
+  "resolucao_trabalho_m": 0.5,
+  "area_valida_aproximada_m2": 7997.25,
+  "cotas_percentis_2_50_98_m": [
+    180.37730712890624,
+    183.15904235839844,
+    186.1058612060547
+  ],
+  "area_contribuinte_limiar_m2": 200,
+  "aviso": "DSM inclui estruturas e vegetação; NoData/borda = saídas potenciais. Sem validação de cotas, terreno, área e exutório. Não executar obra."
+}

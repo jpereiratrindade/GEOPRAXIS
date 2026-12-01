@@ -1,0 +1,20 @@
+{
+  "dsm": "dados/telado_recorte.tif",
+  "crs": "EPSG:32721",
+  "area_valida_original_m2": 7872.301599986662,
+  "cotas_min_p02_p50_p98_max_m": [
+    179.7910614013672,
+    180.3885040283203,
+    183.1570587158203,
+    186.08828735351562,
+    187.9322052001953
+  ],
+  "declive_plano_pct": 7.497557863758737,
+  "azimute_descida_graus": 318.4138249536881,
+  "angulo_borda_graus": 43.37667,
+  "cell_m": 0.2,
+  "blade_m": 0.8,
+  "gap_m": 2,
+  "busca": "grade regular: maior número de quadros completos, desempate pela menor soma de desvios quadráticos. Não ótimo global.",
+  "nota": "Área remanescente mantida sem intervenção; sem taludes, canais, compactação e validação de terreno. DSM não é MDT."
+}

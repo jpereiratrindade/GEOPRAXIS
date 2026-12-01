@@ -1,0 +1,16 @@
+{
+  "roi": [
+    783980,
+    6527840,
+    784025,
+    6527885
+  ],
+  "crs": "EPSG:32721",
+  "cell": 0.2,
+  "blade": 0.8,
+  "gap": 0.8,
+  "tolerance_visual": 0.02,
+  "orientacao": "eixos UTM, faixas norte-sul",
+  "dsm": "dados/dsm.tif",
+  "nota": "DSM não é MDT. Sem taludes, canais, empolamento, compactação, sobreposição real da lâmina ou precisão vertical validada. Quadros sem dados são rejeitados."
+}
