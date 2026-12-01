@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """GEOPRAXIS — interface local de planejamento do terreno. Execute no Toolbox com web.sh."""
+import base64
+import io
+import numpy as np
 import argparse
 import csv
 import json
@@ -241,6 +244,82 @@ def files(name, filename):
     except ValueError as exc:
         return fail(str(exc), 404)
     return send_file(file, as_attachment=request.args.get('download') == '1')
+
+
+def viewer_path(body):
+    if body.get('job'):
+        folder = result_folder(body['job'])
+        path = (folder / body.get('file', '')).resolve()
+        if not path.is_relative_to(folder):
+            raise ValueError('Arquivo inválido.')
+    else:
+        path = Path(body.get('path', '')).expanduser().resolve()
+    if not path.is_file() or path.suffix.lower() not in ('.tif', '.tiff', '.geojson'):
+        raise ValueError('Selecione um GeoTIFF ou GeoJSON existente.')
+    return path
+
+
+@app.post('/api/viewer')
+def viewer():
+    from rasterio.warp import calculate_default_transform, reproject, Resampling
+    from matplotlib import colormaps
+    from matplotlib.image import imsave
+    try:
+        body = request.get_json(silent=True) or {}
+        path = viewer_path(body)
+        if path.suffix.lower() == '.geojson':
+            return jsonify(kind='vector', data=read_json(path), name=path.name)
+        with rasterio.open(path) as src:
+            if not src.crs:
+                raise ValueError('O raster precisa ter um CRS definido.')
+            band = int(body.get('band', 1))
+            if not 1 <= band <= src.count:
+                raise ValueError('Banda inválida.')
+            transform, width, height = calculate_default_transform(src.crs, 'EPSG:3857', src.width, src.height, *src.bounds)
+            scale = max(width, height) / 1024
+            width, height = max(1, round(width / scale)), max(1, round(height / scale))
+            transform = transform * rasterio.Affine.scale(scale, scale)
+            values = np.full((height, width), np.nan, dtype='float32')
+            reproject(rasterio.band(src, band), values, src_transform=src.transform,
+                      src_crs=src.crs, dst_transform=transform, dst_crs='EPSG:3857',
+                      dst_nodata=np.nan, resampling=Resampling.nearest)
+            valid = np.isfinite(values)
+            if not valid.any():
+                raise ValueError('A banda não contém pixels válidos.')
+            low, high = np.percentile(values[valid], [2, 98]).tolist()
+            palette = body.get('palette', 'terrain')
+            if palette not in ('terrain', 'viridis', 'gray', 'RdBu'):
+                raise ValueError('Paleta inválida.')
+            if palette == 'RdBu':
+                high = max(abs(low), abs(high)); low = -high
+            rgba = colormaps[palette](np.nan_to_num(np.clip((values-low) / (high-low or 1), 0, 1)))
+            rgba[:, :, 3] = valid
+            image = io.BytesIO()
+            imsave(image, rgba, format='png')
+            bounds = rasterio.transform.array_bounds(height, width, transform)
+            return jsonify(kind='raster', name=path.name, bands=src.count, crs=str(src.crs),
+                           bounds=list(bounds), min=low, max=high,
+                           image='data:image/png;base64,' + base64.b64encode(image.getvalue()).decode())
+    except (ValueError, TypeError, OSError, rasterio.errors.RasterioError) as exc:
+        return fail(str(exc))
+
+
+@app.post('/api/viewer/sample')
+def viewer_sample():
+    from rasterio.warp import transform
+    try:
+        body = request.get_json(silent=True) or {}
+        path = viewer_path(body)
+        with rasterio.open(path) as src:
+            x, y = transform('EPSG:3857', src.crs, [float(body['x'])], [float(body['y'])])
+            row, col = src.index(x[0], y[0])
+            if not (0 <= row < src.height and 0 <= col < src.width):
+                return jsonify(value=None)
+            band = int(body.get('band', 1))
+            value = next(src.sample([(x[0], y[0])], indexes=band, masked=True))[0]
+            return jsonify(value=float(value) if not np.ma.is_masked(value) and np.isfinite(value) else None)
+    except (ValueError, TypeError, KeyError, OSError, rasterio.errors.RasterioError) as exc:
+        return fail(str(exc))
 
 
 def main():

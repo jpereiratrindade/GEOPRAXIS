@@ -3,3 +3,5 @@
 /* O seletor de arquivo permanece acessível sem ampliar a página. */
 input.sr-only{width:1px;height:1px;padding:0;border:0}
 @media(min-width:761px) and (max-width:1150px){.brand{gap:8px}.brand-logo{width:32px;height:40px}.brand strong{font-size:17px}.brand small{font-size:7px}}
+
+.gis-tools{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:16px 0}.gis-tools label{margin:0}.gis-tools input[type=number]{width:85px}.gis-layer{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #ccd9df}.gis-layer span{flex:1;overflow-wrap:anywhere}.gis-layer input[type=checkbox]{width:auto}.gis-layer input[type=range]{width:100px}#gis-canvas{display:block;width:100%;height:540px;background:#102b3c;touch-action:none;cursor:crosshair;border-radius:8px}#gis-info{white-space:pre-wrap;max-height:260px;overflow:auto;background:#eef4f6;padding:14px;color:#183449}

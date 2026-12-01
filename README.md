@@ -59,6 +59,9 @@ A interface permite:
 - Enviar outro GeoTIFF de até 1 GiB, preservando uma cópia com nome único, ou indicar um caminho local.
 - Escolher os formatos dos quadros, o corredor, a largura da lâmina, a resolução e o intervalo angular da busca.
 - Acompanhar uma execução, consultar o histórico, comparar cenários, visualizar mapas e baixar arquivos.
+- Abrir o **Visualizador GIS** para sobrepor rasters/DSM GeoTIFF e vetores GeoJSON, controlar opacidade, ampliar, deslocar e consultar valores e atributos.
+
+No Visualizador GIS, escolha camadas das entradas ou dos resultados, ou informe um caminho local. Para rasters, selecione a banda e a paleta antes de adicionar; use a paleta corte/aterro para diferenças. Vetores GeoJSON devem usar WGS84 (longitude/latitude). A prévia usa até 1024 pixels e contraste entre percentis 2–98; a consulta lê o pixel original. A visualização aceita outros CRS definidos no GeoTIFF, independentemente das restrições do processamento. O mapa usa EPSG:3857 e preserva os valores da banda; não representa uma visualização 3D.
 
 Confira a imagem selecionada antes de gerar o planejamento. O servidor permite uma execução por vez. Se for encerrado durante o processamento, confira o registro e inicie uma nova execução; não há retomada automática.
 

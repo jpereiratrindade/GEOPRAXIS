@@ -1,7 +1,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const state = {source:null, jobs:[], selected:null, scenario:null, timer:null, busy:false};
-const titles = {planejar:'Novo planejamento',resultados:'Resultados',historico:'Histórico de execuções',metodo:'Método e limites'};
+const titles = {visualizador:'Visualizador GIS',planejar:'Novo planejamento',resultados:'Resultados',historico:'Histórico de execuções',metodo:'Método e limites'};
 const modes = {independente:'Independente',compensado:'Compensado',cota_comum:'Cota comum',personalizado:'Personalizado'};
 const statuses = {executando:'Em processamento',concluido:'Concluído',erro:'Falha'};
 const fmt = (v, digits=2) => Number.isFinite(Number(v)) ? Number(v).toLocaleString('pt-BR',{maximumFractionDigits:digits,minimumFractionDigits:digits}) : '—';
