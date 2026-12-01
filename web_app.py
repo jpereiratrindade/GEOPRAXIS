@@ -7,6 +7,10 @@ import argparse
 import csv
 import json
 import math
+import zipfile
+import shapefile
+from pyproj.exceptions import ProjError
+from shapely.errors import GEOSException
 import os
 from pathlib import Path
 import subprocess
@@ -254,8 +258,8 @@ def viewer_path(body):
             raise ValueError('Arquivo inválido.')
     else:
         path = Path(body.get('path', '')).expanduser().resolve()
-    if not path.is_file() or path.suffix.lower() not in ('.tif', '.tiff', '.geojson'):
-        raise ValueError('Selecione um GeoTIFF ou GeoJSON existente.')
+    if not path.is_file() or path.suffix.lower() not in ('.tif', '.tiff', '.geojson', '.shp', '.zip', '.csv'):
+        raise ValueError('Selecione um GeoTIFF, GeoJSON, shapefile, ZIP ou CSV espacial existente.')
     return path
 
 
@@ -265,11 +269,13 @@ def viewer():
     from matplotlib import colormaps
     from matplotlib.colors import to_hex
     from matplotlib.image import imsave
+    from geopraxis.gnss.common import sha
     try:
         body = request.get_json(silent=True) or {}
         path = viewer_path(body)
-        if path.suffix.lower() == '.geojson':
-            return jsonify(kind='vector', data=read_json(path), name=path.name)
+        if path.suffix.lower() in ('.geojson','.shp','.zip','.csv'):
+            from geopraxis.spatial import load_vector
+            return jsonify(load_vector(path,body.get('vector_crs'),body.get('csv_format')))
         with rasterio.open(path) as src:
             if not src.crs:
                 raise ValueError('O raster precisa ter um CRS definido.')
@@ -324,9 +330,9 @@ def viewer():
             bounds = rasterio.transform.array_bounds(height, width, transform)
             return jsonify(kind='raster', name=path.name, bands=src.count, crs=str(src.crs),
                            bounds=list(bounds), min=low, max=high, scale=scale_mode,
-                           data_min=data_min, data_max=data_max, legend=legend,
+                           data_min=data_min, data_max=data_max, legend=legend, sources={str(path):sha(path)},
                            image='data:image/png;base64,' + base64.b64encode(image.getvalue()).decode())
-    except (ValueError, TypeError, OSError, rasterio.errors.RasterioError) as exc:
+    except (ValueError, TypeError, OSError, rasterio.errors.RasterioError, RuntimeError, shapefile.ShapefileException, zipfile.BadZipFile, ProjError, GEOSException) as exc:
         return fail(str(exc))
 
 
@@ -347,6 +353,9 @@ def viewer_sample():
     except (ValueError, TypeError, KeyError, OSError, rasterio.errors.RasterioError) as exc:
         return fail(str(exc))
 
+
+from geopraxis.spatial_web import register as register_spatial
+register_spatial(app, BASE, viewer_path)
 
 from geopraxis.gnss.web import register as register_gnss
 register_gnss(app, BASE, result_folder)

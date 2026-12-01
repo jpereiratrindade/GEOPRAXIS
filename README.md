@@ -19,7 +19,7 @@ Remoto SSH: `git@github.com:jpereiratrindade/GEOPRAXIS.git`.
 
 ## Ambiente de execução
 
-Python 3.10 ou superior, com NumPy, SciPy, Rasterio, Matplotlib, Affine, Flask e pyproj. No ambiente atual, essas dependências já estão disponíveis no Toolbox `telado-lab`.
+Python 3.10 ou superior, com NumPy, SciPy, Rasterio, Matplotlib, Affine, Flask, pyproj, PyShp e Shapely. No ambiente atual, essas dependências já estão disponíveis no Toolbox `telado-lab`.
 
 A pasta local do projeto é:
 
@@ -61,9 +61,15 @@ A interface permite:
 - Acompanhar uma execução, consultar o histórico, comparar cenários, visualizar mapas e baixar arquivos.
 - Abrir o **Visualizador GIS** para sobrepor rasters/DSM GeoTIFF e vetores GeoJSON, controlar opacidade, ampliar, deslocar e consultar valores e atributos.
 
-No Visualizador GIS, escolha camadas das entradas ou dos resultados, ou informe um caminho local. Para rasters, selecione a banda e a paleta antes de adicionar; para diferenças, combine a paleta vermelho–branco–azul com a escala simétrica em zero. A paleta altera apenas as cores, sem definir limites ou normalização. Vetores GeoJSON devem usar WGS84 (longitude/latitude). A prévia usa até 1024 pixels e escala automática pelo mínimo/máximo válido da banda original; contraste por percentis 2–98 e simetria em zero são opções explícitas. Cada camada mostra uma legenda de cores com os limites calculados e zero central quando aplicável. NoData é excluído da escala; a consulta lê o pixel original. A visualização aceita outros CRS definidos no GeoTIFF, independentemente das restrições do processamento. O mapa usa EPSG:3857 e preserva os valores da banda; não representa uma visualização 3D.
+No Visualizador GIS, escolha camadas das entradas ou dos resultados, ou informe um caminho local. Para rasters, selecione a banda e a paleta antes de adicionar; para diferenças, combine a paleta vermelho–branco–azul com a escala simétrica em zero. A paleta altera apenas as cores, sem definir limites ou normalização. Vetores GeoJSON devem usar WGS84 (longitude/latitude); shapefiles são transformados pelo CRS declarado no .prj ou informado explicitamente. CSVs ProMark ALL/XYZ/MAL e tabelas espaciais de quadros/células/faixas também podem ser abertos. A prévia usa até 1024 pixels e escala automática pelo mínimo/máximo válido da banda original; contraste por percentis 2–98 e simetria em zero são opções explícitas. Cada camada mostra uma legenda de cores com os limites calculados e zero central quando aplicável. NoData é excluído da escala; a consulta lê o pixel original. A visualização aceita outros CRS definidos no GeoTIFF, independentemente das restrições do processamento. O mapa usa EPSG:3857 e preserva os valores da banda; não representa uma visualização 3D.
 
 Confira a imagem selecionada antes de gerar o planejamento. O servidor permite uma execução por vez. Se for encerrado durante o processamento, confira o registro e inicie uma nova execução; não há retomada automática.
+
+## Editor de quadros sobre o DSM
+
+O Visualizador GIS aceita shapes (.shp com componentes na mesma pasta ou ZIP), GeoJSON e CSVs espaciais. Use **Editar cópia** para montar uma nova composição com quadros de diferentes arranjos. É possível arrastar, redimensionar, girar, duplicar e criar retângulos, inclusive combinar 18×18 e 15×22. Área, cota de equilíbrio e corte/aterro são recalculados na resolução escolhida; sobreposição, corredor insuficiente, NoData e saída do raster são sinalizados.
+
+Cada gravação cria um rascunho independente em `campo_local/rascunhos/`, com GeoJSON, CSV espacial, avaliação e manifesto. Não herda liberações GNSS e não altera os planejamentos originais. Quadros com conflitos não produzem totais agregados de corte/aterro. Consulte [uso e limites do editor](docs/EDITOR_QUADROS.md).
 
 ## Exportação operacional GNSS
 

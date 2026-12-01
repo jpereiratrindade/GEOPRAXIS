@@ -6,3 +6,5 @@ affine
 Flask
 
 pyproj>=3.5
+pyshp>=2.3
+shapely>=2.0
