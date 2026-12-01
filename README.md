@@ -19,7 +19,7 @@ Remoto SSH: `git@github.com:jpereiratrindade/GEOPRAXIS.git`.
 
 ## Ambiente de execução
 
-Python 3.10 ou superior, com NumPy, SciPy, Rasterio, Matplotlib, Affine e Flask. No ambiente atual, essas dependências já estão disponíveis no Toolbox `telado-lab`.
+Python 3.10 ou superior, com NumPy, SciPy, Rasterio, Matplotlib, Affine, Flask e pyproj. No ambiente atual, essas dependências já estão disponíveis no Toolbox `telado-lab`.
 
 A pasta local do projeto é:
 
@@ -61,9 +61,19 @@ A interface permite:
 - Acompanhar uma execução, consultar o histórico, comparar cenários, visualizar mapas e baixar arquivos.
 - Abrir o **Visualizador GIS** para sobrepor rasters/DSM GeoTIFF e vetores GeoJSON, controlar opacidade, ampliar, deslocar e consultar valores e atributos.
 
-No Visualizador GIS, escolha camadas das entradas ou dos resultados, ou informe um caminho local. Para rasters, selecione a banda e a paleta antes de adicionar; use a paleta corte/aterro para diferenças. Vetores GeoJSON devem usar WGS84 (longitude/latitude). A prévia usa até 1024 pixels e contraste entre percentis 2–98; a consulta lê o pixel original. A visualização aceita outros CRS definidos no GeoTIFF, independentemente das restrições do processamento. O mapa usa EPSG:3857 e preserva os valores da banda; não representa uma visualização 3D.
+No Visualizador GIS, escolha camadas das entradas ou dos resultados, ou informe um caminho local. Para rasters, selecione a banda e a paleta antes de adicionar; para diferenças, combine a paleta vermelho–branco–azul com a escala simétrica em zero. A paleta altera apenas as cores, sem definir limites ou normalização. Vetores GeoJSON devem usar WGS84 (longitude/latitude). A prévia usa até 1024 pixels e escala automática pelo mínimo/máximo válido da banda original; contraste por percentis 2–98 e simetria em zero são opções explícitas. Cada camada mostra uma legenda de cores com os limites calculados e zero central quando aplicável. NoData é excluído da escala; a consulta lê o pixel original. A visualização aceita outros CRS definidos no GeoTIFF, independentemente das restrições do processamento. O mapa usa EPSG:3857 e preserva os valores da banda; não representa uma visualização 3D.
 
 Confira a imagem selecionada antes de gerar o planejamento. O servidor permite uma execução por vez. Se for encerrado durante o processamento, confira o registro e inicie uma nova execução; não há retomada automática.
+
+## Exportação operacional GNSS
+
+A opção **Exportação GNSS** gera trabalhos CSV nativos ProMark Field com pontos XY/XYZ, vértices/centros e malhas por quadro/faixa, sem recalcular o planejamento. O padrão é **PRELIMINAR / NÃO EXECUTAR**; a liberação requer controles independentes, critérios justificados e revisão documentada vinculada aos hashes das entradas. O datum vertical do DSM do telado ainda não foi demonstrado.
+
+A modalidade **ALL** consolida vértices, centros e células de um único arranjo/cenário, mantendo arquivos individuais. A opção de descrição CT/AT em cm usa cota pontual, distingue células MISTA e mantém Z como cota-alvo em metros. Consulte o adendo no manual para as fontes necessárias; a capacidade de malhas completas no aparelho ainda não foi testada.
+
+A CLI `python3 -m geopraxis.gnss --help` inclui prévia, exportação, controle altimétrico, conferência/liberação/revogação, verificação de integridade, recuperação de observações e comparação/reconstrução do executado. Decape/subleito exigem espessuras e manejo de solo aprovados. Produtos de campo ficam locais em `campo_local/`, fora do Git.
+
+Consulte [instruções de operação](docs/gnss/OPERACAO.md), [modelos de controle e aprovação](docs/gnss/) e [relatório de testes](docs/gnss/RELATORIO_TESTES.md). A validação XYZ e o teste de indicação de aterro no aparelho continuam pendentes; a evidência recebida validou leitura/navegação XY e corte em laboratório com Z=0.
 
 ## Processamento pelo terminal
 

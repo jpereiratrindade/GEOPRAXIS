@@ -263,6 +263,7 @@ def viewer_path(body):
 def viewer():
     from rasterio.warp import calculate_default_transform, reproject, Resampling
     from matplotlib import colormaps
+    from matplotlib.colors import to_hex
     from matplotlib.image import imsave
     try:
         body = request.get_json(silent=True) or {}
@@ -286,19 +287,44 @@ def viewer():
             valid = np.isfinite(values)
             if not valid.any():
                 raise ValueError('A banda não contém pixels válidos.')
-            low, high = np.percentile(values[valid], [2, 98]).tolist()
+            # Limites da banda original, sem NoData/NaN e sem limites fixos de cota.
+            data_min, data_max = math.inf, -math.inf
+            for _, window in src.block_windows(band):
+                block = src.read(band, window=window, masked=True).compressed()
+                block = block[np.isfinite(block)]
+                if block.size:
+                    data_min = min(data_min, float(block.min()))
+                    data_max = max(data_max, float(block.max()))
+            scale_mode = body.get('scale', 'auto')
+            if scale_mode not in ('auto', 'percentile', 'symmetric'):
+                raise ValueError('Escala inválida.')
+            low, high = data_min, data_max
+            if scale_mode == 'percentile':
+                low, high = np.percentile(values[valid], [2, 98]).tolist()
+                if low == high:
+                    low, high = data_min, data_max
+            elif scale_mode == 'symmetric':
+                high = max(abs(data_min), abs(data_max))
+                low = -high
             palette = body.get('palette', 'terrain')
             if palette not in ('terrain', 'viridis', 'gray', 'RdBu'):
                 raise ValueError('Paleta inválida.')
-            if palette == 'RdBu':
-                high = max(abs(low), abs(high)); low = -high
-            rgba = colormaps[palette](np.nan_to_num(np.clip((values-low) / (high-low or 1), 0, 1)))
+            if low == high:
+                normalized = np.full(values.shape, .5)
+            else:
+                normalized = (values-low)/(high-low)
+            cmap = colormaps[palette]
+            rgba = cmap(np.nan_to_num(np.clip(normalized, 0, 1)))
+            legend = dict(colors=[to_hex(cmap(float(v))) for v in (np.linspace(0, 1, 9) if low != high else [.5, .5])],
+                          zero_centered=bool(low < 0 < high and low == -high),
+                          constant=bool(low == high), palette=palette)
             rgba[:, :, 3] = valid
             image = io.BytesIO()
             imsave(image, rgba, format='png')
             bounds = rasterio.transform.array_bounds(height, width, transform)
             return jsonify(kind='raster', name=path.name, bands=src.count, crs=str(src.crs),
-                           bounds=list(bounds), min=low, max=high,
+                           bounds=list(bounds), min=low, max=high, scale=scale_mode,
+                           data_min=data_min, data_max=data_max, legend=legend,
                            image='data:image/png;base64,' + base64.b64encode(image.getvalue()).decode())
     except (ValueError, TypeError, OSError, rasterio.errors.RasterioError) as exc:
         return fail(str(exc))
@@ -320,6 +346,10 @@ def viewer_sample():
             return jsonify(value=float(value) if not np.ma.is_masked(value) and np.isfinite(value) else None)
     except (ValueError, TypeError, KeyError, OSError, rasterio.errors.RasterioError) as exc:
         return fail(str(exc))
+
+
+from geopraxis.gnss.web import register as register_gnss
+register_gnss(app, BASE, result_folder)
 
 
 def main():

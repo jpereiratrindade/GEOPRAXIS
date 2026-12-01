@@ -1,0 +1,2 @@
+COMPD_CS["BRAZIL/SIRGAS 2000",GEOGCS["",DATUM["SIRGAS 2000=ITRF00,2000.4,SOAM",SPHEROID["GRS 1980",6378137,298.257222101] ,TOWGS84[0, 0, 0, 0, 0, 0, 0]],PRIMEM["Greenwich",0],UNIT["Degrees",0.0174532925199433],AXIS["X",East],AXIS["Y",North]],VERT_CS["",VERT_DATUM["Ellipsoid",2002],UNIT["Meters",1],AXIS["Height",Up]]]
+Id,Description,X,Y,Z,Latitude,Longitude,Altitude,Delta X ECEF,Delta Y ECEF,Delta Z ECEF,Satellites,PDOP,Status,GLONASS,HRMS,VRMS,Year,Month,Day,Hour,Minute,Second,Millisecond,Occupation time,Antenna height,Antenna slant,Offset distance,Offset bearing

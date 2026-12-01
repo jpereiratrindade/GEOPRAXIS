@@ -4,3 +4,5 @@ rasterio
 matplotlib
 affine
 Flask
+
+pyproj>=3.5

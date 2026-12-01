@@ -42,6 +42,46 @@ class ViewerTests(unittest.TestCase):
         self.assertEqual(self.post('', band=2).status_code, 400)
         self.assertEqual(self.post('', job='..', file='dsm.tif').status_code, 400)
 
+    def test_auto_scale_uses_positive_image_range_with_diverging_palette(self):
+        values = np.arange(180, 196, dtype='float32').reshape(4, 4)
+        values[0, 0] = -9999
+        with rasterio.open(self.path, 'r+') as dst:
+            dst.write(values, 1)
+        data = self.post('', palette='RdBu').get_json()
+        self.assertEqual(data['scale'], 'auto')
+        self.assertEqual((data['min'], data['max']), (181, 195))
+        self.assertEqual(len(data['legend']['colors']), 9)
+        self.assertFalse(data['legend']['zero_centered'])
+        self.assertNotEqual(data['legend']['colors'][0],data['legend']['colors'][-1])
+        # Não volta à faixa artificial -195 ... +195 do DSM positivo.
+        import base64
+        import io
+        from matplotlib.image import imread
+        pixels = imread(io.BytesIO(base64.b64decode(data['image'].split(',')[1])))
+        valid = pixels[pixels[:, :, 3] > 0]
+        self.assertGreater(float(np.ptp(valid[:, 0])), .4)
+
+    def test_optional_symmetric_scale_and_invalid_mode(self):
+        with rasterio.open(self.path, 'r+') as dst:
+            dst.write(np.arange(-4, 12, dtype='float32').reshape(4, 4), 1)
+        data = self.post('', palette='RdBu').get_json()
+        self.assertEqual((data['min'], data['max']), (-4, 11))
+        self.assertFalse(data['legend']['zero_centered'])
+        symmetric = self.post('', palette='RdBu', scale='symmetric').get_json()
+        self.assertEqual((symmetric['min'], symmetric['max']), (-11, 11))
+        self.assertTrue(symmetric['legend']['zero_centered'])
+        for palette in ('terrain', 'viridis', 'gray', 'RdBu'):
+            other = self.post('', palette=palette).get_json()
+            self.assertEqual((other['min'], other['max']), (-4, 11))
+        self.assertEqual(self.post('', scale='invalid').status_code, 400)
+
+    def test_percentile_scale_is_explicit_and_constant_raster_is_valid(self):
+        data = self.post('', scale='percentile').get_json()
+        self.assertEqual((data['min'], data['max']), (180, 180))
+        self.assertEqual(data['scale'], 'percentile')
+        self.assertTrue(data['legend']['constant'])
+        self.assertEqual(data['legend']['colors'][0],data['legend']['colors'][-1])
+
     def test_vector(self):
         vector = Path(self.temp.name) / 'plots.geojson'
         vector.write_text('{"type":"FeatureCollection","features":[]}')

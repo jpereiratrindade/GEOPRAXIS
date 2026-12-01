@@ -3,3 +3,6 @@
 
 # CSVs de referência preservados sem normalização de finais de linha.
 *.csv -text whitespace=cr-at-eol
+
+# Fixture nativa ProMark: preservar bytes e CRLF exigidos pelo receptor.
+geopraxis/gnss/fixtures/cabecalho_promark.txt -text whitespace=cr-at-eol

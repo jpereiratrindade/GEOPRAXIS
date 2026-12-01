@@ -1,0 +1,66 @@
+{
+  "scenario": {
+    "path": "/caminho/relatorio_assinado.pdf",
+    "sha256": "PREENCHER_SHA256",
+    "approved": false,
+    "responsible": "",
+    "date": "",
+    "decision": ""
+  },
+  "soil": {
+    "path": "/caminho/relatorio_assinado.pdf",
+    "sha256": "PREENCHER_SHA256",
+    "approved": false,
+    "responsible": "",
+    "date": "",
+    "decision": ""
+  },
+  "drainage": {
+    "path": "/caminho/relatorio_assinado.pdf",
+    "sha256": "PREENCHER_SHA256",
+    "approved": false,
+    "responsible": "",
+    "date": "",
+    "decision": ""
+  },
+  "access": {
+    "path": "/caminho/relatorio_assinado.pdf",
+    "sha256": "PREENCHER_SHA256",
+    "approved": false,
+    "responsible": "",
+    "date": "",
+    "decision": ""
+  },
+  "slopes": {
+    "path": "/caminho/relatorio_assinado.pdf",
+    "sha256": "PREENCHER_SHA256",
+    "approved": false,
+    "responsible": "",
+    "date": "",
+    "decision": ""
+  },
+  "outlet": {
+    "path": "/caminho/relatorio_assinado.pdf",
+    "sha256": "PREENCHER_SHA256",
+    "approved": false,
+    "responsible": "",
+    "date": "",
+    "decision": ""
+  },
+  "georeferencing": {
+    "path": "/caminho/relatorio_assinado.pdf",
+    "sha256": "PREENCHER_SHA256",
+    "approved": false,
+    "responsible": "",
+    "date": "",
+    "decision": ""
+  },
+  "terrain": {
+    "path": "/caminho/relatorio_assinado.pdf",
+    "sha256": "PREENCHER_SHA256",
+    "approved": false,
+    "responsible": "",
+    "date": "",
+    "decision": ""
+  }
+}

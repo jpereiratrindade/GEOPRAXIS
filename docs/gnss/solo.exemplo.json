@@ -1,0 +1,19 @@
+{
+  "type": "subleito",
+  "depth_m": null,
+  "recomposition_m": null,
+  "approved": false,
+  "soil_management": "",
+  "storage": "",
+  "compaction": "",
+  "bulking": "",
+  "approval": "",
+  "responsible": "",
+  "date": "",
+  "evidence": [
+    {
+      "path": "/caminho/relatorio_assinado.pdf",
+      "sha256": "PREENCHER_SHA256"
+    }
+  ]
+}

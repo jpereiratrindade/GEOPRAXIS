@@ -7,3 +7,6 @@ venv/
 .env.*
 !.env.example
 *.tmp
+
+# Evidências e produtos de campo permanecem locais.
+campo_local/
